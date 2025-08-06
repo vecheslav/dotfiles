@@ -1,7 +1,7 @@
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		cmd = "Telescope",
+		-- cmd = "Telescope",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"nvim-telescope/telescope-ui-select.nvim",
@@ -14,7 +14,7 @@ return {
 				"<leader>fr",
 				"<cmd>Telescope oldfiles<cr>",
 				mode = { "n", "v" },
-				desc = "Telescope: Find oldfiles",
+				desc = "Telescope: Find recent files",
 			},
 			-- Search
 			{ "<leader>/", "<cmd>Telescope live_grep<cr>", desc = "Telescope: Live grep" },
@@ -71,7 +71,7 @@ return {
 						-- local matches = total - (self.stats.filtered or 0)
 						--
 						-- return string.format("󰈲 %s", matches)
-            return ""
+						return ""
 					end,
 					multi_icon = "",
 					preview = { msg_bg_fillchar = " " },
@@ -79,10 +79,8 @@ return {
 					mappings = {
 						i = {
 							["<esc>"] = actions.close,
-							["<C-n>"] = actions.cycle_history_next,
-							["<C-p>"] = actions.cycle_history_prev,
-							["<C-j>"] = actions.move_selection_next,
-							["<C-k>"] = actions.move_selection_previous,
+							["<C-j>"] = actions.cycle_history_next,
+							["<C-k>"] = actions.cycle_history_prev,
 							["<C-c>"] = actions.delete_buffer,
 						},
 						n = {

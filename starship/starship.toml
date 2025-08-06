@@ -16,8 +16,14 @@ disabled = false
 [os]
 disabled = true
 
-[battery]
+[aws]
+symbol = '☁️ '
 disabled = true
 
 [gcloud]
+symbol = '☁️ '
 disabled = true
+
+[battery]
+disabled = true
+
