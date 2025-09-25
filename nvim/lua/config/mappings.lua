@@ -2,12 +2,13 @@ local map = vim.keymap.set
 
 -- default
 map("n", "<space>", "<nop>")
+map("n", "<C-a>", "<nop>")
 map("i", "<C-c>", "<Esc>")
 map("n", "<esc>", "<cmd>noh<cr>", { desc = "Clear highlights" })
 
 -- save
-map({ "n", "v" }, "<D-s>", "<cmd>w<cr>", { desc = "Save file" })
-map("i", "<D-s>", "<ESC><cmd>w<cr>", { desc = "Save file" })
+map({ "n", "v" }, "<C-s>", "<cmd>w<cr>", { desc = "Save file" })
+map("i", "<C-s>", "<ESC><cmd>w<cr>", { desc = "Save file" })
 
 -- buffers
 map("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
@@ -17,16 +18,16 @@ map("n", "<leader><tab>", "<cmd>b#<cr>", { desc = "Switch buffers" })
 map("n", "<leader>q", Utils.bufremove, { desc = "Remove buffer" })
 
 -- windows
-map("n", "<C-h>", "<C-w>h", { desc = "Focus window left" })
-map("n", "<C-l>", "<C-w>l", { desc = "Focus window right" })
-map("n", "<C-k>", "<C-w>k", { desc = "Focus window up" })
-map("n", "<C-j>", "<C-w>j", { desc = "Focus window down" })
+-- map("n", "<C-h>", "<C-w>h", { desc = "Focus window left" })
+-- map("n", "<C-l>", "<C-w>l", { desc = "Focus window right" })
+-- map("n", "<C-k>", "<C-w>k", { desc = "Focus window up" })
+-- map("n", "<C-j>", "<C-w>j", { desc = "Focus window down" })
 
 -- resizing windows
-map("n", "<D-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
-map("n", "<D-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
-map("n", "<D-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
-map("n", "<D-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
+map("n", "<A-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
+map("n", "<A-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
+map("n", "<A-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
+map("n", "<A-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
 -- diagnostic
 map("n", "<leader>i", "<cmd>lua vim.diagnostic.open_float(nil, {focus=false})<cr>", { desc = "Show diagnostic" })
@@ -41,7 +42,7 @@ map("v", "<A-u>", ":m '<-2<cr>gv=gv", { desc = "Move Up" })
 
 -- join lines
 map({ "n", "v" }, "J", "<nop>")
-map({ "n", "v" }, "<D-S-j>", "<cmd>join<cr>", { desc = "Join lines" })
+map({ "n", "v" }, "<C-S-j>", "<cmd>join<cr>", { desc = "Join lines" })
 
 -- indent (no flickering)
 vim.keymap.set("x", ">", "<cmd>silent normal! >gv<cr>", { noremap = true, silent = true })

@@ -1,4 +1,5 @@
 _G.Utils = require("utils")
 require("config.options")
 require("config.lazy")
+require("config.autocommands")
 require("config.mappings")

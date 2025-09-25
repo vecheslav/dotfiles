@@ -7,6 +7,7 @@ return {
 	filetype = {
 		toml = { glyph = "󰦨", hl = "MiniIconsOrange" },
 		markdown = { glyph = "󰦨", hl = "MiniIconsGrey" },
+		move = { glyph = "󰬸", hl = "MiniIconsAzure" },
 		c = { glyph = "", hl = "MiniIconsBlue" },
 		cpp = { glyph = "", hl = "MiniIconsAzure" },
 		dosbatch = { glyph = "", hl = "MiniIconsGrey" },

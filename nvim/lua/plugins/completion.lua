@@ -1,82 +1,46 @@
 return {
-	{
-		"hrsh7th/nvim-cmp",
-		event = "InsertEnter",
-		dependencies = {
-			"hrsh7th/cmp-nvim-lsp",
-			"hrsh7th/cmp-buffer",
-			"hrsh7th/cmp-path",
-			"garymjr/nvim-snippets",
-		},
-		opts = function()
-			local cmp = require("cmp")
-			return {
-				auto_brackets = {},
-				completion = {
-					completeopt = "menu,menuone,noinsert",
-				},
-				window = {
-					documentation = {
-						zindex = 100,
-					},
-				},
-				formatting = {
-					fields = { "abbr", "kind" },
-					format = function(_, item)
-						item.menu = ""
-						return item
-					end,
-				},
-				snippet = {
-					expand = function(args)
-						vim.snippet.expand(args.body)
-					end,
-				},
-				mapping = cmp.mapping.preset.insert({
-					["<C-u>"] = cmp.mapping.scroll_docs(-4),
-					["<C-d>"] = cmp.mapping.scroll_docs(4),
-					["<C-Space>"] = cmp.mapping.complete(),
-					["<C-e>"] = cmp.mapping.abort(),
-					["<CR>"] = cmp.mapping.confirm({
-						behavior = cmp.ConfirmBehavior.Insert,
-						select = true,
-					}),
-					["<Tab>"] = cmp.mapping(function(fallback)
-						if vim.snippet.active({ direction = 1 }) then
-							vim.snippet.jump(1)
-						else
-							-- Respect ai autocomplete
-							fallback()
-						end
-					end, { "i", "s" }),
-					["<S-Tab>"] = cmp.mapping(function(fallback)
-						if vim.snippet.active({ direction = -1 }) then
-							vim.snippet.jump(-1)
-						else
-							-- Respect ai autocomplete
-							fallback()
-						end
-					end, { "i", "s" }),
-				}),
-				sources = {
-					{ name = "nvim_lsp" },
-					{ name = "snippets" },
-					{ name = "buffer" },
-					{ name = "path" },
-				},
-			}
-		end,
-		config = function(_, opts)
-			require("cmp").setup(opts)
-		end,
-	},
-	{
-		"garymjr/nvim-snippets",
-		event = "InsertEnter",
-		dependencies = { "rafamadriz/friendly-snippets" },
-		branch = "main",
-		opts = {
-			friendly_snippets = true,
-		},
-	},
+  {
+    'saghen/blink.cmp',
+    dependencies = { 'rafamadriz/friendly-snippets' },
+    version = '1.*',
+    opts = {
+      -- Disable cmp in visual multi mode
+      -- enabled = function() return not vim.b["visual_multi"] end,
+      keymap = {
+        preset = 'enter',
+        -- ['<CR>'] = { 'accept', 'fallback' },
+        ['<C-u>'] = { 'scroll_documentation_up', 'fallback' },
+        ['<C-d>'] = { 'scroll_documentation_down', 'fallback' },
+        -- ['<Tab>'] = { 'snippet_forward', 'fallback' },
+        -- ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
+      },
+      appearance = {
+        nerd_font_variant = 'mono',
+      },
+      completion = {
+        list = {
+          selection = {
+            auto_insert = false,
+          },
+        },
+        menu = {
+          draw = {
+            columns = {
+              { "label", "kind", gap = 1 },
+            },
+          },
+        },
+        documentation = { auto_show = true, auto_show_delay_ms = 0 },
+      },
+      sources = {
+        default = { 'lsp', 'snippets', 'buffer', 'path' },
+        min_keyword_length = 2,
+      },
+      fuzzy = { implementation = "prefer_rust_with_warning" },
+      cmdline = {
+        enabled = false,
+      },
+    },
+    opts_extend = { "sources.default" },
+  },
 }
