@@ -27,6 +27,7 @@ return {
         hijack_cursor = true,
         filters = {
           dotfiles = false,
+          git_ignored = true,
           custom = { ".git$" },
         },
         diagnostics = {
@@ -39,7 +40,7 @@ return {
           },
         },
         filesystem_watchers = {
-          enable = false,
+          enable = true,
           ignore_dirs = {
             "target",
             "build",
@@ -55,10 +56,11 @@ return {
         },
         view = {
           width = 36,
+          -- cursorline = false,
         },
-        trash = {
-          cmd = "trash",
-        },
+        -- trash = {
+        --   cmd = "trash",
+        -- },
         git = {
           enable = true,
           ignore = true,
@@ -66,13 +68,16 @@ return {
         renderer = {
           add_trailing = true,
           indent_width = 2,
-          highlight_git = false,
+          highlight_git = "name",
           indent_markers = {
             enable = true,
-            icons = { corner = "└", edge = "│", item = "│", bottom = "─", none = " " },
+            icons = { corner = "│", edge = "│", item = "│", bottom = "─", none = " " },
           },
           icons = {
-            git_placement = "after",
+            git_placement = "right_align",
+            -- padding ={
+            --   icon = "  ",
+            -- },
             show = {
               file = true,
               folder = true,
@@ -80,16 +85,33 @@ return {
               git = false,
             },
             glyphs = {
-              default = "~",
+              default = "≡",
+              git = {
+                unstaged = "m",
+                staged = "a",
+                unmerged = "u",
+                renamed = "r",
+                untracked = "u",
+                deleted = "d",
+                ignored = "",
+              },
               folder = {
-                default = "󰉋",
-                empty = "󰉋",
-                empty_open = "󰝰",
-                open = "󰝰",
-                symlink = "󰉒",
-                symlink_open = "󰉒",
-                arrow_open = "",
-                arrow_closed = "",
+                -- default = "󰉋",
+                -- empty = "󰉋",
+                -- empty_open = "󰝰",
+                -- open = "󰝰",
+                -- symlink = "󰉒",
+                -- symlink_open = "󰉒",
+                -- arrow_open = "",
+                -- arrow_closed = "",
+                default = "▶",
+                empty = "▶",
+                empty_open = "▼",
+                open = "▼",
+                symlink = "▶",
+                symlink_open = "▼",
+                arrow_open = "▼",
+                arrow_closed = "▶",
               },
             },
           },
@@ -103,6 +125,7 @@ return {
     opts = {
       colorcolumn = "100",
       editorconfig = true,
+      disabled_filetypes = { "help", "text", "markdown", "bigfile" },
     },
   },
   {
@@ -114,27 +137,55 @@ return {
         },
       },
       notification = {
-        window = { x_padding = 1, y_padding = 1 },
+        window = {
+          x_padding = 1,
+          y_padding = 1,
+          avoid = { "NvimTree" },
+        },
       },
-      integration = {
-        -- Disable nvim tree integration since we won't open explorer on right side
-        ["nvim-tree"] = { enable = false },
-      },
+    },
+  },
+  {
+    "brianhuster/live-preview.nvim",
+    dependencies = {
+      "nvim-telescope/telescope.nvim",
+    },
+    keys = {
+      { "<leader>pp", "<cmd>LivePreview start<cr>", desc = "Live preview" },
     },
   },
   {
     "nvim-lualine/lualine.nvim",
     config = function()
+      local function kiss()
+        return "KEEP IT SIMPLE!"
+      end
+
       require("lualine").setup({
         options = {
           icons_enabled = false,
           section_separators = "",
           component_separators = "",
         },
+        extensions = {
+          {
+            sections = {
+              lualine_b = {
+                kiss,
+              },
+            },
+            filetypes = { "NvimTree" },
+          },
+        },
         sections = {
           lualine_y = {
             function()
-              return vim.b["visual_multi"] and "%#VM_StatusLine#󰮫 MULTI" or ""
+              if not vim.b["visual_multi"] then
+                return ""
+              end
+              local ok, infos = pcall(vim.fn.VMInfos)
+              local total = ok and infos["total"] or 0
+              return "%#VM_StatusLine#MULTI " .. total
             end,
             "progress",
           },
@@ -143,6 +194,19 @@ return {
     end,
   },
   {
-    "christoomey/vim-tmux-navigator",
-  }
+    "benlubas/molten-nvim",
+    version = "^1.0.0", -- use version <2.0.0 to avoid breaking changes
+    build = ":UpdateRemotePlugins",
+    init = function()
+      vim.g.molten_image_provider = "image.nvim"
+      vim.g.molten_virt_text_output = true
+      vim.g.molten_auto_open_output = false
+      vim.g.molten_virt_lines_off_by_1 = true
+      vim.g.molten_wrap_output = true
+      vim.g.molten_virt_text_max_lines = 20
+    end,
+    keys = {
+      { "<leader>mi", ":MoltenInit<CR>", desc = "Molten: Initialize the plugin", mode = "n" },
+    },
+  },
 }

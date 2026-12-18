@@ -1,6 +1,6 @@
 -- Global
 vim.g.mapleader = " "
-vim.g.maplocalleader = ","
+vim.g.maplocalleader = "\\"
 
 -- Opt
 local opt = vim.opt
@@ -15,6 +15,10 @@ opt.clipboard = "unnamedplus"
 opt.number = true
 opt.relativenumber = true
 opt.wrap = false
+-- opt.laststatus = 3
+
+-- Skip intro message
+opt.shortmess:append("I")
 
 -- Performance
 opt.timeoutlen = 300
@@ -36,8 +40,12 @@ opt.fillchars = {
   foldclose = "",
   diff = "╱",
 }
+-- opt.list = true
 opt.listchars = {
-  eol = "󰌑",
+  -- lead = "·",
+  -- multispace = "·",
+  -- tab = "≫ ",
+  -- leadtab = "≫ ",
 }
 
 -- Folding
@@ -48,16 +56,6 @@ opt.foldnestmax = 4
 
 -- Colors
 opt.termguicolors = true
-
-if Utils.is_win() then
-  opt.shell = "pwsh"
-  opt.shellcmdflag =
-  "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
-  opt.shellredir = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
-  opt.shellpipe = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
-  opt.shellquote = ""
-  opt.shellxquote = ""
-end
 
 -- Indenting
 opt.expandtab = true
@@ -84,6 +82,13 @@ vim.diagnostic.config({
   },
 })
 
--- Disable deprecation warnings
-vim.deprecate = function(_, _, _, _, _)
+-- Terminal shell
+if Utils.is_win() then
+  opt.shell = "pwsh"
+  opt.shellcmdflag =
+    "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
+  opt.shellredir = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  opt.shellpipe = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  opt.shellquote = ""
+  opt.shellxquote = ""
 end

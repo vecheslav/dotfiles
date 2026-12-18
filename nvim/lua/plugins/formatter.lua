@@ -21,9 +21,12 @@ return {
         c = { "clang_format" },
         cpp = { "clang_format" },
         toml = { "taplo" },
-        move = { "movefmt" },
+        move = { "prettier_move" },
       },
       formatters = {
+        stylua = {
+          prepend_args = { "--indent-type", "Spaces", "--indent-width", "2" },
+        },
         -- Enable nightly toolchain for rustfmt
         rustfmt = {
           options = {
@@ -31,11 +34,12 @@ return {
           },
           prepend_args = { "+nightly", "--unstable-features" },
         },
-        -- Move (Aptos)
-        movefmt = {
-          command = "movefmt",
-          args = { "--emit", "stdout", "-q", "--file-path", "$FILENAME" },
-          env = { MOVEFMT_LOG = "movefmt=ERROR" },
+        -- Move (Sui): `npm i -g @mysten/prettier-plugin-move`
+        -- Respects .prettierrc in the package (e.g. printWidth, tabWidth)
+        prettier_move = {
+          command = "prettier-move",
+          args = { "--stdin-filepath", "$FILENAME" },
+          stdin = true,
         },
       },
     },

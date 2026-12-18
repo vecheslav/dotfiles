@@ -8,7 +8,7 @@ map("n", "<esc>", "<cmd>noh<cr>", { desc = "Clear highlights" })
 
 -- save
 map({ "n", "v" }, "<C-s>", "<cmd>w<cr>", { desc = "Save file" })
-map("i", "<C-s>", "<ESC><cmd>w<cr>", { desc = "Save file" })
+map("i", "<C-s>", "<esc><cmd>w<cr>", { desc = "Save file" })
 
 -- buffers
 map("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
@@ -18,16 +18,16 @@ map("n", "<leader><tab>", "<cmd>b#<cr>", { desc = "Switch buffers" })
 map("n", "<leader>q", Utils.bufremove, { desc = "Remove buffer" })
 
 -- windows
--- map("n", "<C-h>", "<C-w>h", { desc = "Focus window left" })
--- map("n", "<C-l>", "<C-w>l", { desc = "Focus window right" })
--- map("n", "<C-k>", "<C-w>k", { desc = "Focus window up" })
--- map("n", "<C-j>", "<C-w>j", { desc = "Focus window down" })
+map("n", "<C-h>", "<C-w>h", { desc = "Focus window left" })
+map("n", "<C-l>", "<C-w>l", { desc = "Focus window right" })
+map("n", "<C-k>", "<C-w>k", { desc = "Focus window up" })
+map("n", "<C-j>", "<C-w>j", { desc = "Focus window down" })
 
 -- resizing windows
-map("n", "<A-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
-map("n", "<A-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
-map("n", "<A-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
-map("n", "<A-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
+map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
+map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
 -- diagnostic
 map("n", "<leader>i", "<cmd>lua vim.diagnostic.open_float(nil, {focus=false})<cr>", { desc = "Show diagnostic" })
@@ -45,9 +45,14 @@ map({ "n", "v" }, "J", "<nop>")
 map({ "n", "v" }, "<C-S-j>", "<cmd>join<cr>", { desc = "Join lines" })
 
 -- indent (no flickering)
-vim.keymap.set("x", ">", "<cmd>silent normal! >gv<cr>", { noremap = true, silent = true })
-vim.keymap.set("x", "<", "<cmd>silent normal! <gv<cr>", { noremap = true, silent = true })
+map("x", ">", "<cmd>silent normal! >gv<cr>", { noremap = true, silent = true })
+map("x", "<", "<cmd>silent normal! <gv<cr>", { noremap = true, silent = true })
 
 -- quickfixes
 map("n", "[q", "<cmd>cprev<cr>", { desc = "Previous quickfix" })
 map("n", "]q", "<cmd>cnext<cr>", { desc = "Next quickfix" })
+
+-- incremental selection (built-in treesitter `an`/`in`, falls back to LSP selection range)
+map("n", "<A-k>", "van", { remap = true, desc = "Select node" })
+map("x", "<A-k>", "an", { remap = true, desc = "Expand selection" })
+map("x", "<A-j>", "in", { remap = true, desc = "Shrink selection" })

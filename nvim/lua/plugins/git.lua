@@ -12,6 +12,10 @@ return {
         untracked = { text = "┆" },
       },
       on_attach = function(bufnr)
+        if vim.b[bufnr].bigfile then
+          return false
+        end
+
         local function opts(desc)
           return { buffer = bufnr, desc = desc }
         end
@@ -30,47 +34,83 @@ return {
     cmd = "Neogit",
     dependencies = {
       "nvim-lua/plenary.nvim",
-      "sindrets/diffview.nvim",
+      "esmuellert/codediff.nvim",
       "nvim-telescope/telescope.nvim",
     },
     keys = {
       { "<leader>gg", "<cmd>Neogit<cr>", desc = "Git status" },
     },
     config = function()
+      -- FIX: https://github.com/NeogitOrg/neogit/issues/2008
+      -- Patched here (not in `init`) so codediff stays lazy-loaded until Neogit opens.
+      local ok, view = pcall(require, "codediff.ui.view")
+      if ok and view.create then
+        local original_create = view.create
+        local path = require("codediff.core.path")
+
+        view.create = function(session_config, filetype, on_ready)
+          if session_config.mode == "explorer" and not session_config.panel then
+            session_config.panel = {
+              name = "explorer",
+              data = session_config.explorer_data or {},
+            }
+            session_config.original = session_config.original or path.empty()
+            session_config.modified = session_config.modified or path.empty()
+          end
+          return original_create(session_config, filetype, on_ready)
+        end
+      end
+
       require("neogit").setup({
         kind = "split",
       })
     end,
   },
   {
-    "sindrets/diffview.nvim",
-    event = "VeryLazy",
+    "esmuellert/codediff.nvim",
+    cmd = "CodeDiff",
     keys = {
-      { "<leader>gd", "<cmd>DiffviewOpen<cr>",        desc = "Git diffview" },
-      { "<leader>gf", "<cmd>DiffviewFileHistory<cr>", desc = "Git diffview file history" },
+      { "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Git diff" },
+      { "<leader>gh", "<cmd>CodeDiff history<cr>", desc = "Git diff history" },
     },
-    config = function()
-      require("diffview").setup({
-        use_icons = false,
-        enhanced_diff_hl = true,
-        file_panel = {
-          listing_style = "list",
+    opts = {
+      explorer = {
+        icons = {
+          folder_closed = "▶",
+          folder_open = "▼",
         },
-        keymaps = {
-          view = {
-            { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
-          },
-          file_panel = {
-            { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
-          },
-          file_history_panel = {
-            { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
-          },
-        },
-      })
-
-      -- Border overrides
-      -- require("diffview.ui.panel").Panel.default_config_float.border = "none"
-    end,
+      },
+    },
   },
+  -- {
+  --   "sindrets/diffview.nvim",
+  --   event = "VeryLazy",
+  --   keys = {
+  --     { "<leader>gd", "<cmd>DiffviewOpen<cr>",        desc = "Git diffview" },
+  --     { "<leader>gf", "<cmd>DiffviewFileHistory<cr>", desc = "Git diffview file history" },
+  --   },
+  --   config = function()
+  --     require("diffview").setup({
+  --       use_icons = false,
+  --       enhanced_diff_hl = true,
+  --       file_panel = {
+  --         listing_style = "list",
+  --       },
+  --       keymaps = {
+  --         view = {
+  --           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
+  --         },
+  --         file_panel = {
+  --           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
+  --         },
+  --         file_history_panel = {
+  --           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close diffview tab" } },
+  --         },
+  --       },
+  --     })
+  --
+  --     -- Border overrides
+  --     -- require("diffview.ui.panel").Panel.default_config_float.border = "none"
+  --   end,
+  -- },
 }
