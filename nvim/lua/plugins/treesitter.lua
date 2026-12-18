@@ -2,23 +2,29 @@ return {
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
-    event = { "BufReadPost", "BufNewFile", "BufWritePre", "VeryLazy" },
+    init = function()
+      -- Additional parsers not included in nvim-treesitter
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "TSUpdate",
+        callback = function()
+          -- Move (Sui). Official grammar from the Sui monorepo; update with `:TSInstall! move`
+          require("nvim-treesitter.parsers").move = {
+            install_info = {
+              url = "https://github.com/MystenLabs/sui",
+              location = "external-crates/move/tooling/tree-sitter",
+            },
+          }
+        end,
+      })
+    end,
+  },
+  {
+    "MeanderingProgrammer/treesitter-modules.nvim",
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter",
+    },
     config = function()
-      -- Additional parsers not included in the default set
-      local parser_config = require("nvim-treesitter.parsers").get_parser_configs()
-
-      -- Move (Aptos)
-      parser_config.move_on_aptos = {
-        install_info = {
-          url = "https://github.com/aptos-labs/tree-sitter-move-on-aptos.git",
-          files = { "src/parser.c", "src/scanner.c" },
-          branch = "main",
-        },
-        filetype = "move",
-      }
-
-      require("nvim-treesitter.configs").setup({
-        compilers = { "clang", "gcc" },
+      require("treesitter-modules").setup({
         ensure_installed = {
           "vimdoc",
           "c",
@@ -36,23 +42,14 @@ return {
           "json",
           "graphql",
           "proto",
-          "move_on_aptos",
+          "move",
         },
         sync_install = false,
         highlight = {
           enable = true,
-          disable = { "rust", "toml" },
+          disable = { "toml" },
         },
         indent = { enable = true },
-        incremental_selection = {
-          enable = true,
-          keymaps = {
-            init_selection = "<A-k>",
-            node_incremental = "<A-k>",
-            scope_incremental = false,
-            node_decremental = "<A-j>",
-          },
-        },
       })
     end,
   },

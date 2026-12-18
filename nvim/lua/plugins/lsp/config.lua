@@ -1,12 +1,11 @@
 local M = {}
-local lspconfig = require("lspconfig")
 
 M.servers = {
   -- Lua
   lua_ls = {
     settings = {
       Lua = {
-        diagnostics = { globals = { "vim" } },
+        diagnostics = { globals = { "vim", "Utils" } },
         workspace = {
           checkThirdParty = false,
           library = {
@@ -26,6 +25,9 @@ M.servers = {
         check = {
           command = "clippy",
           extraArgs = { "--no-deps" },
+        },
+        diagnostics = {
+          disabled = { "inactive-code" },
         },
         cargo = {
           allFeatures = true,
@@ -65,7 +67,8 @@ M.servers = {
   },
 
   -- Typescript
-  ts_ls = {},
+  -- ts_ls = {},
+  tsc = {},
 
   -- Python
   pyright = {
@@ -77,6 +80,12 @@ M.servers = {
   },
   -- Python (Ruff)
   ruff = {
+    init_options = {
+      settings = {
+        lineLength = 100,
+        configurationPreference = "filesystemFirst",
+      },
+    },
     on_attach = function(client, bufnr)
       if client.name == "ruff" then
         -- Disable hover in favor of Pyright
@@ -87,30 +96,37 @@ M.servers = {
     end,
   },
 
-  -- Move (Aptos)
+  -- Move (Sui). Install/update: `suiup install move-analyzer` (keep in sync with `sui`)
   move_analyzer = {
-    cmd = { "aptos-language-server", "lsp-server" },
-    root_dir = lspconfig.util.root_pattern("Move.toml", ".move-root"),
+    cmd = { "move-analyzer" },
+    filetypes = { "move" },
+    root_markers = { "Move.toml" },
+    -- Read by Sui's move-analyzer on initialize (see move-analyzer/src/analyzer.rs)
+    init_options = {
+      lintLevel = "default", -- "none" | "default" | "all"
+      inlayHintsType = true,
+      inlayHintsParam = true,
+      autoImports = true,
+    },
   },
 }
 
 function M.on_attach(_, bufnr)
   local map = vim.keymap.set
   local function opts(desc)
-    return { buffer = bufnr, desc = "LSP " .. desc }
+    return { buffer = bufnr, desc = "LSP: " .. desc }
   end
 
+  -- Add custom keybindings for lsp
   map("n", "gd", vim.lsp.buf.definition, opts("Go to definition"))
-  map("n", "gi", vim.lsp.buf.implementation, opts("Go to implementation"))
-  map("n", "gr", vim.lsp.buf.references, opts("Go to reference"))
   map("n", "gy", vim.lsp.buf.type_definition, opts("Go to type definition"))
-
-  map("n", "<leader>r", vim.lsp.buf.rename, opts("Rename"))
-  map({ "n", "v" }, "<leader>c", vim.lsp.buf.code_action, opts("Code action"))
+  map("n", "gi", vim.lsp.buf.implementation, opts("Go to implementation"))
+  map("n", "gr", vim.lsp.buf.rename, vim.tbl_extend("force", opts("Rename"), { nowait = true }))
+  map({ "n", "v" }, "<leader>a", vim.lsp.buf.code_action, opts("Code action"))
 end
 
 function M.on_init(client, _)
-  if client.supports_method("textDocument/semanticTokens") then
+  if client:supports_method("textDocument/semanticTokens") then
     client.server_capabilities.semanticTokensProvider = nil
   end
 end
@@ -118,17 +134,10 @@ end
 function M.default_capabilities()
   local capabilities = vim.lsp.protocol.make_client_capabilities()
   capabilities.textDocument.semanticTokens = nil
-  -- capabilities = vim.tbl_deep_extend("force", capabilities, {
-  -- 	offsetEncoding = { "utf-16" },
-  -- 	general = {
-  -- 		positionEncodings = { "utf-16" },
-  -- 	},
-  -- })
 
   return capabilities
 end
 
--- M.capabilities = require("cmp_nvim_lsp").default_capabilities(M.default_capabilities())
-M.capabilities = require('blink.cmp').get_lsp_capabilities(M.default_capabilities())
+M.capabilities = require("blink.cmp").get_lsp_capabilities(M.default_capabilities())
 
 return M
